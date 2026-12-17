@@ -1,0 +1,62 @@
+
+name: AURA AI APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'aura-ai-dec-17-2026-10-31-12-pm.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
+
+      - name: Extract AURA AI Project
+        run: |
+          unzip aura-ai-dec-17-2026-10-31-12-pm.zip -d aura-project
+
+      - name: Fix Gradle Permission
+        working-directory: aura-project
+        run: chmod +x gradlew
+
+      - name: Generate Debug Keystore
+        working-directory: aura-project
+        run: |
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+
+      - name: Build AURA AI Debug APK
+        working-directory: aura-project
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload AURA AI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AURA-AI-APK
+          path: aura-project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
