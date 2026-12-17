@@ -24,6 +24,11 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Accept Android Licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Android SDK
         run: |
@@ -50,11 +55,11 @@ jobs:
             -keysize 2048 \
             -validity 10000
 
-      - name: Build AURA AI Debug APK
+      - name: Build Debug APK
         working-directory: aura-project
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload AURA AI APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AURA-AI-APK
